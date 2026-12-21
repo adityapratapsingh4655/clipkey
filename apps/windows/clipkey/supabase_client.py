@@ -4,6 +4,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import certifi
 import httpx
 
 from clipkey.auth_store import StoredSession
@@ -23,7 +24,7 @@ class SupabaseClient:
         self.url = url.rstrip("/")
         self.key = publishable_key
         self.session: Optional[StoredSession] = None
-        self._http = httpx.Client(timeout=30.0)
+        self._http = httpx.Client(timeout=30.0, verify=certifi.where())
 
     def _base_headers(self, bearer: Optional[str] = None) -> Dict[str, str]:
         headers = {
