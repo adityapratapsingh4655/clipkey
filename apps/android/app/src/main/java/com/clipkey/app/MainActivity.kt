@@ -1,5 +1,6 @@
 package com.clipkey.app
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -218,7 +219,7 @@ fun VaultScreen(api: SupabaseApi, vault: LocalVaultStore, username: String, onSi
                 ctx.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
             }) { Text("1. Enable Keyboard") }
             OutlinedButton(onClick = {
-                val imm = ctx.getSystemService(ComponentActivity.INPUT_METHOD_SERVICE) as InputMethodManager
+                val imm = ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.showInputMethodPicker()
             }) { Text("2. Switch Keyboard") }
         }
