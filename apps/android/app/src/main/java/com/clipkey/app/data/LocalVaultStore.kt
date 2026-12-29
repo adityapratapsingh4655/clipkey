@@ -110,14 +110,18 @@ class LocalVaultStore(private val context: Context) :
         val db = readableDatabase
         val results = mutableListOf<LocalClip>()
         val sql = """
-            SELECT DISTINCT c.*, CASE WHEN k.keyword_norm = ? THEN 0 ELSE 1 END AS rank_order
+            SELECT DISTINCT c.*, CASE
+                WHEN k.keyword_norm = ? THEN 0
+                WHEN k.keyword_norm LIKE ? THEN 1
+                ELSE 2
+            END AS rank_order
             FROM clips c
-            JOIN clip_keywords k ON k.clip_id = c.id
-            WHERE k.keyword_norm = ? OR k.keyword_norm LIKE ?
+            LEFT JOIN clip_keywords k ON k.clip_id = c.id
+            WHERE k.keyword_norm = ? OR k.keyword_norm LIKE ? OR lower(c.title) LIKE ?
             ORDER BY rank_order ASC, c.title ASC
             LIMIT ?
         """.trimIndent()
-        db.rawQuery(sql, arrayOf(q, q, "$q%", limit.toString())).use { cur ->
+        db.rawQuery(sql, arrayOf(q, "$q%", q, "$q%", "%$q%", limit.toString())).use { cur ->
             while (cur.moveToNext()) {
                 val id = cur.getString(cur.getColumnIndexOrThrow("id"))
                 results.add(

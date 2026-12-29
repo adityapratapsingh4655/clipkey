@@ -261,6 +261,19 @@ class SupabaseApi {
         }
     }
 
+    suspend fun deleteClip(clipId: String) = withContext(Dispatchers.IO) {
+        val active = session ?: throw ApiException("Not signed in")
+        val req = Request.Builder()
+            .url("$baseUrl/rest/v1/clips?id=eq.$clipId")
+            .addHeader("apikey", apiKey)
+            .addHeader("Authorization", "Bearer ${active.accessToken}")
+            .delete()
+            .build()
+        client.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) throw ApiException("Delete failed (${resp.code})")
+        }
+    }
+
     suspend fun signOutGlobal() = withContext(Dispatchers.IO) {
         val active = session ?: return@withContext
         val req = Request.Builder()

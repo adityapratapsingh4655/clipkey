@@ -66,8 +66,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name == 'main' && 'v1.0.0' || github.ref_name }}
-          name: ClipKey ${{ github.ref_name == 'main' && 'v1.0.0' || github.ref_name }}
+          tag_name: ${{ github.ref_name == 'main' && 'v1.0.1' || github.ref_name }}
+          name: ClipKey ${{ github.ref_name == 'main' && 'v1.0.1' || github.ref_name }}
           files: |
             artifacts/ClipKey-Windows/ClipKey-Windows.exe
             artifacts/ClipKey-Android.apk

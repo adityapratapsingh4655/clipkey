@@ -104,14 +104,18 @@ class LocalVault:
             if exact_first:
                 rows = conn.execute(
                     """
-                    SELECT DISTINCT c.*, CASE WHEN k.keyword_norm = ? THEN 0 ELSE 1 END AS rank_order
+                    SELECT DISTINCT c.*, CASE
+                        WHEN k.keyword_norm = ? THEN 0
+                        WHEN k.keyword_norm LIKE ? THEN 1
+                        ELSE 2
+                    END AS rank_order
                     FROM clips c
-                    JOIN clip_keywords k ON k.clip_id = c.id
-                    WHERE k.keyword_norm = ? OR k.keyword_norm LIKE ?
+                    LEFT JOIN clip_keywords k ON k.clip_id = c.id
+                    WHERE k.keyword_norm = ? OR k.keyword_norm LIKE ? OR lower(c.title) LIKE ?
                     ORDER BY rank_order ASC, c.title ASC
                     LIMIT ?
                     """,
-                    (q, q, f"{q}%", limit),
+                    (q, f"{q}%", q, f"{q}%", f"%{q}%", limit),
                 ).fetchall()
             else:
                 rows = conn.execute(

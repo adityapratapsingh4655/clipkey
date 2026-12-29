@@ -4,8 +4,13 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import ssl
 import certifi
 import httpx
+try:
+    import truststore
+except ImportError:
+    truststore = None
 
 from clipkey.auth_store import StoredSession
 from clipkey.config import CACHE_DIR, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, ensure_dirs
@@ -24,7 +29,11 @@ class SupabaseClient:
         self.url = url.rstrip("/")
         self.key = publishable_key
         self.session: Optional[StoredSession] = None
-        self._http = httpx.Client(timeout=30.0, verify=certifi.where())
+        if truststore is not None:
+            ssl_ctx = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        else:
+            ssl_ctx = ssl.create_default_context(cafile=certifi.where())
+        self._http = httpx.Client(timeout=30.0, verify=ssl_ctx)
 
     def _base_headers(self, bearer: Optional[str] = None) -> Dict[str, str]:
         headers = {
